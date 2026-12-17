@@ -1,0 +1,8 @@
+Optional: put your game folder in here, then run "Install HOTD VR.exe".
+
+It is the folder that has AMDaemon and Hodzero inside it (it may be called
+WindowsNoEditor). A folder above it is fine too - the installer looks
+inside.
+
+You can also leave the game wherever it is and just drag it onto the
+installer instead.

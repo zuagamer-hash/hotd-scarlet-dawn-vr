@@ -1,0 +1,25 @@
+# build output
+out/
+dist/
+*.obj
+*.exp
+*.lib
+*.pdb
+
+# UEVR binaries (see third_party/README.md)
+third_party/UEVR/*
+!third_party/UEVR/.gitkeep
+
+# local runtime files
+launcher.ini
+launcher.log
+setup.log
+vdf-test.log
+*.exe
+*.zip
+
+# never commit game files
+Game/
+WindowsNoEditor/
+AMDaemon/
+Hodzero/

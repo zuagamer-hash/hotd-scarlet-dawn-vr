@@ -1,0 +1,159 @@
+HOTD Scarlet Dawn VR Gun - technical notes
+==========================================
+
+SETUP
+  Run "Install HOTD VR.exe" from the release folder and drop the game
+  folder on it (see README.md). It adds a Steam library entry (as a VR
+  game) and a desktop shortcut that start "HOTD Scarlet Dawn VR.exe". The
+  launcher starts SteamVR, the game, and injects UEVR by itself ~15 s after
+  the game window appears. The UEVR window stays hidden and closes itself
+  once VR is running (hide_injector=1, close_injector=1 in launcher.ini).
+
+CONTROLS (right hand = gun; Steam Frame, Quest/Rift Touch, Index, Vive)
+  Right trigger .............. shoot
+  Point off-screen + shoot ... reload (like the arcade)
+  Right grip / A ............. reload
+  Right B .................... sub-trigger (special weapon)
+  Left grip .................. next graphics preset (low / medium / high);
+                               the name pops up in front of you
+  Right MENU button .......... player 1 START   (also left trigger / left d-pad down)
+  Left VIEW button ........... player 1 START too (also left d-pad up)
+  Left stick click ........... coin / service
+  Right stick click .......... select (gun switch)
+  Either thumbstick .......... up / down / left / right (menus)
+  Gun kicks (haptics) on every shot.
+  Quest / Rift: left MENU = START (X too). Index: left A = START.
+  Vive wands: left MENU = START, trackpad = thumbstick, right MENU = sub-trigger.
+  The plugin writes clean bindings for all of these into UEVR's profile
+  (UEVR's own Index binding made touching the right stick count as grip).
+  Its originals are kept as *.uevr_default.
+  MENU and VIEW work through a Steam Frame controller binding the plugin
+  installs into UEVR's profile (bindings_frame_controller.json, and
+  actions.json is set read-only so UEVR keeps it). UEVR itself has no Frame
+  binding, so before this SteamVR converted the Quest one, which never uses
+  those two buttons - that is why VIEW did nothing. The left d-pad always
+  works as a backup. Every press is written to the UEVR log ("button: ...").
+
+  Menus (attract, player entry, gun select): the laser points at the
+  floating flat screen and the cursor goes where it hits. The game builds
+  these menus from HUD hit boxes, which only react to a real left mouse
+  click, so on menu maps the trigger also clicks (menu_click=1). Stages aim
+  into the 3D world. This switches by itself with the map.
+
+SHOOT ANYWHERE
+  The game decides hits by projecting your aim through its own camera, so
+  anything outside that camera's view could not be hit (that is how a zombie
+  off to the side soft-locked the game). In the stages the camera's field of
+  view is now locked to 150 degrees (shoot_fov=150), so almost everything in
+  front of you can be shot. Your VR view does not change (UEVR draws it with
+  the headset's lenses); the floating HUD keeps its normal size (ui_fov=70).
+  Pointing more than about 75 degrees away, or behind you, counts as
+  off-screen = reload: the game itself cannot hit behind its camera.
+  The game's own zoom-ins are switched off while the FOV is locked.
+  HUD marks that the game pins to things in the world (boss weak spots) may
+  sit a bit off from the real thing.
+
+  How it works: the plugin presses keyboard keys that JConfig is set to read
+  (AMDaemon\JConfigSCD.exe): 1 = START, 2 = SERVICE, Z = TRIGGER,
+  X = SCREEN IN, C = SELECT, V = SUBTRIGGER, arrow keys = UP/DOWN/LEFT/RIGHT.
+  The installer keeps JConfig's original files as AMDaemon\*.before_vr.
+  JConfig mouse mode is set to Windows API (DInput unchecked), so the game
+  follows the cursor position the plugin sets; the desktop cursor is hidden.
+
+PLAYER 2
+  Off (player2=0). The game reads one aim only: JConfig feeds both players
+  from the one Windows mouse, and the game's own gun-read routine stays at a
+  fixed value, so player 2 would always shoot where player 1 points.
+  Both START buttons (right MENU and left VIEW) are player 1 START.
+
+HUD DEPTH
+  In stages the game's HUD (health, ammo) floats 2.5 m away (hud_distance).
+
+GAME WINDOW FOCUS
+  The game only reads the mouse after a click in its window, and forgets that
+  on level changes. The plugin now clicks once after every level change
+  (level_click=1): a left click at stage starts, a thumb-button click in
+  menus so nothing gets picked. In stages player 1's aim also goes straight
+  into the game's gun read (p1_arcade_aim=1), so aiming works even when
+  Windows has another window in front.
+  Menus: the game's cursor only moves on mouse-button events, so while you
+  move the laser the plugin taps the thumb mouse button, which the game does
+  not use (menu_hover=1).
+
+MUZZLE FLASH
+  The game's flat 2D flash sprites are hidden (hide_2d_flash=1). Instead
+  each shot flashes in the 3D world where it lands (25 cm in front of what
+  you hit): a short light, blue for player 1 and orange for player 2
+  (flash_3d=1), plus the game's own muzzle-flash effect (flash_particle=1;
+  set 0 if the game starts crashing in stages). flash_size scales both.
+  The game's own blue/orange flash picture is a UI-only material, so it
+  cannot be placed in the 3D world.
+
+PLAY AREA FRAME
+  Removed (play_box=0): shots are no longer limited to the screen area.
+
+GRAPHICS / FRAME RATE
+  Default is low. Press the LEFT GRIP in game to switch.
+    low     70% resolution, no shadows from lamps, one small sun-shadow
+            layer, bloom only, FXAA (sharper in VR than temporal AA)
+    medium  85% resolution, lamp shadows, some post effects, temporal AA
+    high    100% resolution, everything up, most detailed models kept longest
+  Bloom is on at its best quality in all three (it costs very little).
+  Every 15 s the UEVR log notes the GPU time per frame and fps for the
+  current preset ("frame timing [...]"), so the presets can be compared.
+  quality=low / medium / high / off in hotd_gun.ini (or the left grip). Motion blur, depth of field, lens flares and colour fringe are
+  always off in VR. "off" leaves the game's own settings (restart the game
+  after switching to off). The game's 60 fps smoothing cap is removed.
+  For more fps: quality=low, or lower the resolution for this game in
+  SteamVR > Settings > Video > Per-application video settings.
+
+3D GUN
+  The game's own gun model (the submachine gun the characters carry) sits in
+  your gun hand on stages where the game has it loaded. Its shape was
+  measured from the model's 16,111 vertices: the barrel runs along +Y, the
+  sights are on top, and the pistol grip (Trigger bone at its front edge)
+  hangs below. The grip goes in your hand, the barrel points forward, and the
+  aim and laser start at the muzzle tip. It is a real object in the game
+  world, so the game's lights shade it.
+  The plugin moves the gun itself every frame, right after UEVR works out
+  the eye views, using the same controller pose as the laser (UEVR's own
+  attachment turned it the wrong way). The status lines in the UEVR log say
+  "guns placed N".
+  With dual_wield=1 there is one in each hand. Adjust it in hotd_gun.ini
+  (changes apply within a second, no restart):
+    gun_offset_x / _y / _z .. move it (cm): forward / right / up
+    (gun_offset_x=-4.5 by default: the grip sits in your palm)
+    gun_pitch ............... tilt, + = muzzle up
+    gun_yaw / gun_roll ...... turn it if it faces the wrong way
+    gun_scale, gun_color .... size and colour;  gun_model=0 turns it off
+
+FILES
+  Gun settings ..... %APPDATA%\UnrealVRMod\Hodzero-Win64-Shipping\plugins\hotd_gun.ini
+                     (created the first time the game runs in VR; edits apply live)
+  Launcher settings  launcher.ini in the install folder
+  Launcher log ..... launcher.log in the install folder
+  Installer log .... setup.log in the install folder
+  Source ........... src\  (build.bat rebuilds, package.bat makes the release)
+
+IF THE AIM IS OFF
+  * Off by the same amount everywhere: hotd_gun.ini offset_x / offset_y
+  * Gun feels angled: aim_pitch (e.g. -15 or 15)
+  * Off more toward the screen edges: re-do the game's own gun calibration
+    in the Test menu once (the old calibration was made with the old mod),
+    or try projection=engine.
+
+IF START / RELOAD DON'T WORK
+  * Open AMDaemon\JConfigSCD.exe and check the keys listed under CONTROLS
+    are still set (P1 START = 1, P1 TRIGGER = Z, and so on).
+  * The game window has to be in front. The plugin brings it forward and
+    clicks once inside it by itself (startup_click=1).
+  * Change trigger_output / reload_output / bind_* in hotd_gun.ini
+    (outputs: key:NAME, lmb, rmb, pad:BUTTON; combine with +).
+
+UNDO
+  The old Motion2Mouse files are in
+  %APPDATA%\UnrealVRMod\Hodzero-Win64-Shipping\_backup_motion2mouse
+  Move them back to plugins\ / scripts\ and delete hotd_gun.dll to revert.
+  Steam Frame binding: remove the read-only flag from actions.json (or delete
+  it, UEVR writes a new one) and set frame_binding=0 in hotd_gun.ini. The
+  original is saved as actions.json.uevr_original.
